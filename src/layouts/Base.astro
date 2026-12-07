@@ -49,111 +49,184 @@ const { title = "Mona's Bookmark Manager App" } = Astro.props;
       }
       :root {
         color-scheme: light dark;
-        --accent: #3b82f6;
+        --accent: #6d4aff;
+        --accent-2: #2f81f7;
+        --accent-ink: #fff;
+        --bg: #f6f5fb;
+        --surface: #ffffffcc;
+        --ink: #1f2330;
         --border: #8883;
+        --danger: #d1242f;
         --muted: color-mix(in srgb, currentColor 60%, transparent);
-        --radius: 0.6rem;
+        --radius: 0.75rem;
+        --shadow: 0 1px 2px #0000000d, 0 8px 24px -12px #2a1f6b33;
         --font-body: 'Monaspace Neon', ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
         --font-head: 'Monaspace Xenon', 'Monaspace Neon', ui-monospace, monospace;
       }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --accent: #8b74ff;
+          --accent-2: #58a6ff;
+          --bg: #0d1017;
+          --surface: #161b22cc;
+          --ink: #e6edf3;
+          --border: #8b949e40;
+          --danger: #ff7b72;
+          --shadow: 0 1px 2px #0006, 0 12px 32px -16px #000c;
+        }
+      }
       * { box-sizing: border-box; }
+      html { background: var(--bg); }
       body {
         font-family: var(--font-body);
-        line-height: 1.5;
-        max-width: 40rem;
+        line-height: 1.55;
+        color: var(--ink);
+        max-width: 44rem;
+        min-height: 100vh;
         margin: 0 auto;
-        padding: 2.5rem 1.25rem 4rem;
+        padding: 3rem 1.25rem 4rem;
+        background:
+          radial-gradient(40rem 20rem at 10% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+          radial-gradient(36rem 18rem at 100% 0%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 70%);
+        background-attachment: fixed;
       }
-      header { margin-bottom: 1.5rem; }
-      h1 { margin: 0 0 0.25rem; font-size: 1.75rem; font-family: var(--font-head); letter-spacing: -0.01em; }
+      code { font-family: var(--font-body); font-size: 0.9em; }
+      a { color: var(--accent-2); }
+      .visually-hidden {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+
+      header { margin-bottom: 1.75rem; }
+      h1 {
+        margin: 0 0 0.4rem;
+        font-size: clamp(1.6rem, 4vw, 2.1rem);
+        font-family: var(--font-head);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
       .tagline { margin: 0; color: var(--muted); }
 
+      .card {
+        padding: 1.25rem 1.25rem 0.5rem;
+        margin-bottom: 1.75rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) * 1.4);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
       form {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.6rem;
         align-items: end;
-        margin: 1.5rem 0 0.5rem;
+        margin: 0 0 0.6rem;
       }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 16rem; }
-      label { font-size: 0.85rem; font-weight: 600; }
+      .field { display: flex; flex-direction: column; gap: 0.4rem; flex: 1 1 16rem; }
+      label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); }
       input {
-        padding: 0.6rem 0.7rem;
+        padding: 0.7rem 0.85rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
         font: inherit;
-        background: transparent;
+        background: color-mix(in srgb, var(--bg) 70%, transparent);
         color: inherit;
+        transition: border-color 0.15s, box-shadow 0.15s;
       }
-      input:focus-visible,
-      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      input:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); outline: none; }
+      input[aria-invalid='true'] { border-color: var(--danger); }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       button {
-        padding: 0.6rem 1rem;
+        padding: 0.7rem 1.15rem;
         border: 1px solid transparent;
         border-radius: var(--radius);
-        background: var(--accent);
-        color: #fff;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: var(--accent-ink);
         font: inherit;
         font-weight: 600;
         cursor: pointer;
+        transition: transform 0.1s, filter 0.15s;
       }
-      button:hover { filter: brightness(1.05); }
-      .hint { margin: 0 0 1.5rem; font-size: 0.8rem; color: var(--muted); }
+      button:hover { filter: brightness(1.08); }
+      button:active { transform: translateY(1px); }
+      .hint { margin: 0; font-size: 0.78rem; color: var(--muted); }
+      .status { min-height: 1.5em; margin: 0.35rem 0 0.5rem; font-size: 0.82rem; }
+      .status[data-tone='error'] { color: var(--danger); }
 
       #list-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        margin: 0.5rem 0;
+        margin: 0 0 0.75rem;
       }
-      .list-title { margin: 0; font-size: 1rem; font-family: var(--font-head); }
-      .clear {
+      #list-header[hidden] { display: none; }
+      .list-title { margin: 0; font-size: 1.05rem; font-family: var(--font-head); }
+      .count { color: var(--muted); font-weight: 400; }
+      .clear, .bookmark .copy, .bookmark .remove {
         background: transparent;
         color: inherit;
         border: 1px solid var(--border);
         padding: 0.35rem 0.7rem;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 500;
       }
-      .clear:hover { border-color: currentColor; }
+      .clear:hover, .bookmark .copy:hover { border-color: currentColor; filter: none; }
+      .bookmark .remove:hover { border-color: var(--danger); color: var(--danger); filter: none; }
 
-      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
       li.bookmark {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem 0.75rem;
-        padding: 0.75rem 0.9rem;
+        justify-content: space-between;
+        gap: 0.6rem 1rem;
+        padding: 0.85rem 1rem;
+        background: var(--surface);
         border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
         border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        transition: transform 0.15s, border-color 0.15s;
       }
-      .bookmark .url { flex: 1 1 12rem; overflow-wrap: anywhere; }
+      li.bookmark:hover { transform: translateY(-1px); }
+      li.bookmark.flash { animation: flash 1.2s ease-out; }
+      @keyframes flash {
+        from { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+        to { background: var(--surface); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        li.bookmark, li.bookmark.flash, button, input { transition: none; animation: none; }
+      }
+      .bookmark .entry { flex: 1 1 18rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+      .bookmark .url { text-decoration: none; }
+      .bookmark .url:hover { text-decoration: underline; }
+      .bookmark .sep { color: var(--muted); white-space: pre; }
       .bookmark .slug {
-        font-family: ui-monospace, "SF Mono", monospace;
+        font-family: var(--font-head);
+        font-weight: 600;
         font-size: 0.85rem;
-        padding: 0.15rem 0.5rem;
+        padding: 0.12rem 0.55rem;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        white-space: nowrap;
       }
-      .bookmark .copy {
-        background: transparent;
-        color: inherit;
-        border: 1px solid var(--border);
-        padding: 0.3rem 0.6rem;
-        font-size: 0.8rem;
-        font-weight: 500;
-      }
+      .bookmark .actions { display: flex; gap: 0.4rem; }
       .empty {
         margin: 0;
-        padding: 1.5rem;
+        padding: 2rem 1.5rem;
         text-align: center;
         color: var(--muted);
         border: 1px dashed var(--border);
         border-radius: var(--radius);
       }
+      .empty[hidden] { display: none; }
 
-      footer { margin-top: 2.5rem; font-size: 0.8rem; color: var(--muted); }
+      footer { margin-top: 2.5rem; font-size: 0.78rem; color: var(--muted); text-align: center; }
     </style>
   </head>
   <body>
